@@ -1,0 +1,5 @@
+$ rm -rf .hypothesis && pytest -q
+249 passed, 11 xfailed in 30.15s
+
+$ pytest -q --cov=calc --cov-branch (бүх багц)
+calc.py      39      0     30      0   100%
