@@ -11,6 +11,11 @@ from hypothesis import assume, given, settings, strategies as st, target
 
 import calc
 
+# Нуугдсан алдааг илрүүлсэн шинж чанарууд. calc.py-г засаагүй (лабын зорилго нь алдааг олох) тул
+# xfail болгов. strict=False: №9 нь санамсаргүй үүсгэлтээс болж 20-иос ~10 удаа л унадаг.
+# Сөрөг жишээг харах: pytest tests_hypothesis --runxfail
+BUG = pytest.mark.xfail(reason="НУУЦ АЛДАА: total_score lab 41-50-ийг хүлээн авдаг (спец 0-40)", strict=False)
+
 # Спецификацийн мужууд (oracle)
 RANGES = {"att": (0, 10), "lab": (0, 40), "quiz1": (0, 10), "quiz2": (0, 10), "exam": (0, 30)}
 
@@ -103,6 +108,7 @@ def test_scholarship_monotonic(g1, g2, c1, c2):
 
 # 9. [алдааны гэрээ, өргөн муж -5..60] total_score: аль нэг бүрэлдэхүүн мужаасаа гадуур бол ValueError,
 #    бүгд мужид бол утга буцаана.
+@BUG
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
 def test_total_score_contract(att, lab, quiz1, quiz2, exam):
@@ -116,6 +122,7 @@ def test_total_score_contract(att, lab, quiz1, quiz2, exam):
 
 # 10. [муж/инвариант] total_score-ийн буцаах утга ҮРГЭЛЖ 0..100 (спецификаци).
 #     Өргөн мужаас үүсгээд, ValueError өгөөгүй бүх тохиолдлыг шалгана.
+@BUG
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
 def test_total_score_always_0_to_100(att, lab, quiz1, quiz2, exam):
@@ -155,6 +162,7 @@ def near_bounds(lo, hi):
     )
 
 
+@BUG
 @settings(max_examples=300)
 @given(data=st.data(), name=st.sampled_from(sorted(RANGES)))
 def test_total_score_single_field_contract(data, name):
