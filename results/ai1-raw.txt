@@ -1,0 +1,9 @@
+$ pytest tests_ai1 -q (AI 1-ийн түүхий гаралт)
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_out_of_range_raises[0-40.01-0-0-0]
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_out_of_range_raises[0-41-0-0-0]
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_out_of_range_raises[0-45-0-0-0]
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_out_of_range_raises[0-50-0-0-0]
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_never_exceeds_100[41] - A...
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_never_exceeds_100[45] - A...
+FAILED tests_ai1/test_calc_ai1.py::test_total_score_never_exceeds_100[50] - A...
+7 failed, 111 passed in 0.80s
