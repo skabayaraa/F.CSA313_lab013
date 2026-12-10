@@ -1,0 +1,3 @@
+# v1 (target-гүй, заагийн ойр мужгүй): шинэ .hypothesis сантайгаар 20 удаа, алдааг олсон тоо
+test_total_score_contract: 10/20
+always_0_to_100: 0/20

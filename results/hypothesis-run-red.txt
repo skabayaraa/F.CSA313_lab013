@@ -1,0 +1,3 @@
+$ pytest tests_hypothesis -q
+...........                                                              [100%]
+11 passed in 5.18s
