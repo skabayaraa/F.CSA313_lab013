@@ -7,7 +7,7 @@
 import math
 
 import pytest
-from hypothesis import assume, given, settings, strategies as st
+from hypothesis import assume, given, settings, strategies as st, target
 
 import calc
 
@@ -123,6 +123,9 @@ def test_total_score_always_0_to_100(att, lab, quiz1, quiz2, exam):
         total = calc.total_score(att, lab, quiz1, quiz2, exam)
     except ValueError:
         return
+    # Анхны хувилбарт target байгаагүй: 20 удаа x 500 жишээнд нийлбэр 100-аас давсан
+    # хүчинтэй оролт олдоогүй (0/20). target() нь хайлтыг их нийлбэр рүү жолооддог.
+    target(float(total), label="total")
     assert 0 <= total <= 100
 
 
@@ -137,3 +140,28 @@ def test_total_score_additive(att, lab, quiz1, quiz2, exam, d):
     assert base == att + lab + quiz1 + quiz2 + exam
     assume(exam + d <= 30)
     assert calc.total_score(att, lab, quiz1, quiz2, exam + d) == base + d
+
+
+# 12. [алдааны гэрээ, нэг хувьсагч] бусад 4 бүрэлдэхүүн мужид, ганцыг нь -5..60-аас авна.
+#     №9 нь 5-ууланг нь зэрэг өргөн мужаас авдаг тул "бусад нь хүчинтэй" тохиолдол ховор
+#     (20 ажиллуулалтаас 10-д нь л алдааг олсон). Тиймээс бусдыг мужид барьж, нэгийг нь
+#     -5..60 болон спецификацийн заагийн хоёр талын ойр мужаас (lo-5..lo-1, hi..hi+10) авав.
+def near_bounds(lo, hi):
+    return st.one_of(
+        wide,
+        st.integers(lo - 5, lo - 1),
+        st.integers(hi + 1, hi + 10),
+        st.floats(min_value=hi, max_value=hi + 10, exclude_min=True, **finite),
+    )
+
+
+@settings(max_examples=300)
+@given(data=st.data(), name=st.sampled_from(sorted(RANGES)))
+def test_total_score_single_field_contract(data, name):
+    args = {k: data.draw(st.integers(lo, hi), label=k) for k, (lo, hi) in RANGES.items()}
+    args[name] = data.draw(near_bounds(*RANGES[name]), label=f"{name} (өргөн)")
+    if in_spec(name, args[name]):
+        calc.total_score(**args)
+    else:
+        with pytest.raises(ValueError):
+            calc.total_score(**args)

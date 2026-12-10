@@ -1,0 +1,36 @@
+$ rm -rf .hypothesis && pytest tests_hypothesis -q
+........F..                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_total_score_contract ___________________________
+
+    @settings(max_examples=500)
+>   @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
+
+tests_hypothesis/test_properties.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+att = 0, lab = 41, quiz1 = 0, quiz2 = 0, exam = 0
+
+    @settings(max_examples=500)
+    @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
+    def test_total_score_contract(att, lab, quiz1, quiz2, exam):
+        args = dict(att=att, lab=lab, quiz1=quiz1, quiz2=quiz2, exam=exam)
+        if all(in_spec(k, v) for k, v in args.items()):
+            calc.total_score(**args)
+        else:
+>           with pytest.raises(ValueError):
+E           Failed: DID NOT RAISE <class 'ValueError'>
+E           Failing test case: test_total_score_contract(
+E               att=0,
+E               lab=41,
+E               quiz1=0,
+E               quiz2=0,
+E               exam=0,
+E           )
+
+tests_hypothesis/test_properties.py:113: Failed
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-10--a2df0a86.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_contract - Faile...
+1 failed, 10 passed in 9.18s
