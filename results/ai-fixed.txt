@@ -1,0 +1,9 @@
+$ pytest tests_ai1 -q
+111 passed, 7 xfailed in 1.02s
+$ pytest tests_ai2 -q
+65 passed, 1 xfailed in 0.70s
+
+$ pytest tests_ai1 --cov=calc --cov-branch
+calc.py      39      0     30      0   100%
+$ pytest tests_ai2 --cov=calc --cov-branch
+calc.py      39      0     30      0   100%
