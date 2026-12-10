@@ -1,0 +1,8 @@
+# mutmut 3.10.0, calc.py, тест: tests_ai2
+    106 killed
+      1 survived
+
+# Амьд үлдсэн мутантууд:
+-    if lab < 0 or lab > 50:
++    if lab < 0 or lab >= 50:
+  (calc.x_total_score__mutmut_13)

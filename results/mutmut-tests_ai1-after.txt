@@ -1,0 +1,4 @@
+# mutmut 3.10.0, calc.py, тест: tests_ai1
+    107 killed
+
+# Амьд үлдсэн мутантууд:

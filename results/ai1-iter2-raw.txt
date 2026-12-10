@@ -1,0 +1,2 @@
+$ pytest tests_ai1/test_calc_ai1_iter2.py -q (AI 1, 2-р давталтын түүхий гаралт)
+23 passed in 0.50s
