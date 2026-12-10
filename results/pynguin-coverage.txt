@@ -1,0 +1,12 @@
+$ pytest tests_pynguin -q
+22 passed in 1.88s
+
+$ pytest tests_pynguin --cov=calc --cov-report=term-missing --cov-branch
+_______________ coverage: platform linux, python 3.10.12-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      2     30      2    94%   51, 53
+-----------------------------------------------------
+TOTAL        39      2     30      2    94%
+line 37/39 = 94.9%, branch 28/30 = 93.3%
