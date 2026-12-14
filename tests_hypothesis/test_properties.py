@@ -1,8 +1,10 @@
 """Хэсэг B: calc.py-гийн шинж чанарт суурилсан тестүүд (Hypothesis).
 
 Шинж чанар бүрийн төрлийг (Лекц 13-ын каталог) тайлбарт бичсэн:
-  [гаралтын олонлог] [муж/инвариант] [алдааны гэрээ] [метаморф] [монотон] [oracle/загвар]
-Оролтын мужийг спецификациас ӨРГӨН авч, хүчингүй хэсэгт ValueError шаардана.
+  [гаралтын олонлог] [муж/инвариант] [алдааны гэрээ] [метаморф] [монотон] [oracle]
+
+total_score-ийн алдааны гэрээг ТАЛБАР БҮРД тусад нь шалгана: нэг талбарыг спецификацийн
+мужаас гадуур (доод БА дээд талд) үүсгэж, бусад дөрвийг мужид нь үүсгэнэ.
 """
 import math
 
@@ -11,16 +13,33 @@ from hypothesis import assume, given, settings, strategies as st, target
 
 import calc
 
-# Нуугдсан алдааг илрүүлсэн шинж чанарууд. calc.py-г засаагүй (лабын зорилго нь алдааг олох) тул
-# xfail болгов. strict=False: №9 нь санамсаргүй үүсгэлтээс болж 20-иос ~10 удаа л унадаг.
-# Сөрөг жишээг харах: pytest tests_hypothesis --runxfail
-BUG = pytest.mark.xfail(reason="НУУЦ АЛДАА: total_score lab 41-50-ийг хүлээн авдаг (спец 0-40)", strict=False)
-
-# Спецификацийн мужууд (oracle)
+# Спецификацийн мужууд (oracle, calc.py-гийн толгойн тайлбар)
 RANGES = {"att": (0, 10), "lab": (0, 40), "quiz1": (0, 10), "quiz2": (0, 10), "exam": (0, 30)}
 
 finite = dict(allow_nan=False, allow_infinity=False)
-# Мужаас өргөн: бүхэл ба бутархай, сөрөг ба дээд хязгаараас илүү утгууд.
+
+
+def in_range(name):
+    """Тухайн талбарын спецификацийн муж доторх утга (бүхэл ба бутархай)."""
+    lo, hi = RANGES[name]
+    return st.one_of(st.integers(lo, hi), st.floats(min_value=lo, max_value=hi, **finite))
+
+
+def out_of_range(name):
+    """Спецификацийн мужаас гадуурх утга: доод талд (lo-100 .. lo) БА дээд талд (hi .. hi+100)."""
+    lo, hi = RANGES[name]
+    below = st.one_of(
+        st.integers(lo - 100, lo - 1),
+        st.floats(min_value=lo - 100, max_value=lo, exclude_max=True, **finite),
+    )
+    above = st.one_of(
+        st.integers(hi + 1, hi + 100),
+        st.floats(min_value=hi, max_value=hi + 100, exclude_min=True, **finite),
+    )
+    return st.one_of(below, above)
+
+
+# 5 талбарыг ЗЭРЭГ өргөн мужаас (-5..60) үүсгэх стратеги
 wide = st.one_of(st.integers(min_value=-5, max_value=60), st.floats(min_value=-5, max_value=60, **finite))
 
 
@@ -106,12 +125,48 @@ def test_scholarship_monotonic(g1, g2, c1, c2):
     assert calc.scholarship(lo_g, lo_c, False) <= calc.scholarship(hi_g, hi_c, False)
 
 
-# 9. [алдааны гэрээ, өргөн муж -5..60] total_score: аль нэг бүрэлдэхүүн мужаасаа гадуур бол ValueError,
-#    бүгд мужид бол утга буцаана.
-@BUG
+# 9a-9e. [алдааны гэрээ, ТАЛБАР БҮРД] нэг талбар нь мужаас гадуур (доод/дээд), бусад 4 нь мужид
+#        -> total_score ValueError өгөх ёстой.
+@given(att=out_of_range("att"), lab=in_range("lab"), quiz1=in_range("quiz1"),
+       quiz2=in_range("quiz2"), exam=in_range("exam"))
+def test_total_score_att_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@given(att=in_range("att"), lab=out_of_range("lab"), quiz1=in_range("quiz1"),
+       quiz2=in_range("quiz2"), exam=in_range("exam"))
+def test_total_score_lab_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@given(att=in_range("att"), lab=in_range("lab"), quiz1=out_of_range("quiz1"),
+       quiz2=in_range("quiz2"), exam=in_range("exam"))
+def test_total_score_quiz1_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@given(att=in_range("att"), lab=in_range("lab"), quiz1=in_range("quiz1"),
+       quiz2=out_of_range("quiz2"), exam=in_range("exam"))
+def test_total_score_quiz2_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@given(att=in_range("att"), lab=in_range("lab"), quiz1=in_range("quiz1"),
+       quiz2=in_range("quiz2"), exam=out_of_range("exam"))
+def test_total_score_exam_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+# 10. [алдааны гэрээ, 5 талбар ЗЭРЭГ өргөн -5..60] бүгд мужид бол утга, аль нэг нь гадуур бол ValueError.
+#     (Багшийн хэмжилттэй харьцуулах зорилготой: «бусад нь хүчинтэй» тохиолдол ховор.)
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
-def test_total_score_contract(att, lab, quiz1, quiz2, exam):
+def test_total_score_contract_all_wide(att, lab, quiz1, quiz2, exam):
     args = dict(att=att, lab=lab, quiz1=quiz1, quiz2=quiz2, exam=exam)
     if all(in_spec(k, v) for k, v in args.items()):
         calc.total_score(**args)
@@ -120,9 +175,9 @@ def test_total_score_contract(att, lab, quiz1, quiz2, exam):
             calc.total_score(**args)
 
 
-# 10. [муж/инвариант] total_score-ийн буцаах утга ҮРГЭЛЖ 0..100 (спецификаци).
-#     Өргөн мужаас үүсгээд, ValueError өгөөгүй бүх тохиолдлыг шалгана.
-@BUG
+# 11. [муж/инвариант] total_score-ийн буцаах утга ҮРГЭЛЖ 0..100 (спецификаци).
+#     Өргөн мужаас үүсгэж, ValueError өгөөгүй бүх тохиолдлыг шалгана; target() хайлтыг
+#     их нийлбэр рүү жолооддог.
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
 def test_total_score_always_0_to_100(att, lab, quiz1, quiz2, exam):
@@ -130,13 +185,11 @@ def test_total_score_always_0_to_100(att, lab, quiz1, quiz2, exam):
         total = calc.total_score(att, lab, quiz1, quiz2, exam)
     except ValueError:
         return
-    # Анхны хувилбарт target байгаагүй: 20 удаа x 500 жишээнд нийлбэр 100-аас давсан
-    # хүчинтэй оролт олдоогүй (0/20). target() нь хайлтыг их нийлбэр рүү жолооддог.
     target(float(total), label="total")
     assert 0 <= total <= 100
 
 
-# 11. [метаморф/oracle] мужид байгаа оролтод total_score = бүрэлдэхүүний нийлбэр,
+# 12. [метаморф/oracle] мужид байгаа оролтод total_score = бүрэлдэхүүний нийлбэр,
 #     аль нэгийг d-ээр өсгөхөд (мужид үлдвэл) нийлбэр яг d-ээр өснө.
 @given(
     att=st.integers(0, 10), lab=st.integers(0, 40), quiz1=st.integers(0, 10),
@@ -147,29 +200,3 @@ def test_total_score_additive(att, lab, quiz1, quiz2, exam, d):
     assert base == att + lab + quiz1 + quiz2 + exam
     assume(exam + d <= 30)
     assert calc.total_score(att, lab, quiz1, quiz2, exam + d) == base + d
-
-
-# 12. [алдааны гэрээ, нэг хувьсагч] бусад 4 бүрэлдэхүүн мужид, ганцыг нь -5..60-аас авна.
-#     №9 нь 5-ууланг нь зэрэг өргөн мужаас авдаг тул "бусад нь хүчинтэй" тохиолдол ховор
-#     (20 ажиллуулалтаас 10-д нь л алдааг олсон). Тиймээс бусдыг мужид барьж, нэгийг нь
-#     -5..60 болон спецификацийн заагийн хоёр талын ойр мужаас (lo-5..lo-1, hi..hi+10) авав.
-def near_bounds(lo, hi):
-    return st.one_of(
-        wide,
-        st.integers(lo - 5, lo - 1),
-        st.integers(hi + 1, hi + 10),
-        st.floats(min_value=hi, max_value=hi + 10, exclude_min=True, **finite),
-    )
-
-
-@BUG
-@settings(max_examples=300)
-@given(data=st.data(), name=st.sampled_from(sorted(RANGES)))
-def test_total_score_single_field_contract(data, name):
-    args = {k: data.draw(st.integers(lo, hi), label=k) for k, (lo, hi) in RANGES.items()}
-    args[name] = data.draw(near_bounds(*RANGES[name]), label=f"{name} (өргөн)")
-    if in_spec(name, args[name]):
-        calc.total_score(**args)
-    else:
-        with pytest.raises(ValueError):
-            calc.total_score(**args)

@@ -1,6 +1,0 @@
-$ pytest tests_hypothesis -q -rx
-=========================== short test summary info ============================
-XFAIL tests_hypothesis/test_properties.py::test_total_score_contract - НУУЦ АЛДАА: total_score lab 41-50-ийг хүлээн авдаг (спец 0-40)
-XFAIL tests_hypothesis/test_properties.py::test_total_score_always_0_to_100 - НУУЦ АЛДАА: total_score lab 41-50-ийг хүлээн авдаг (спец 0-40)
-XFAIL tests_hypothesis/test_properties.py::test_total_score_single_field_contract - НУУЦ АЛДАА: total_score lab 41-50-ийг хүлээн авдаг (спец 0-40)
-9 passed, 3 xfailed in 16.74s
