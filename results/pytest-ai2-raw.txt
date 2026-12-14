@@ -1,0 +1,7 @@
+$ pytest tests_ai2 --tb=line -q   # 1-р үеийн түүхий файл (commit 16c7d4c), засваргүй
+........................................................F.........       [100%]
+=================================== FAILURES ===================================
+tests_ai2/test_calc_ai2.py:163: Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests_ai2/test_calc_ai2.py::test_total_score_out_of_range_raises[0-41-0-0-0]
+1 failed, 65 passed in 0.32s
