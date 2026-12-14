@@ -1,10 +1,12 @@
-[05:01:11] WARNING  [Worker-12] Experienced timeout from        execution.py:554
+[20:57:12] WARNING  [Worker-18] Experienced timeout from        execution.py:554
                     test-case execution                                         
-           WARNING  [Worker-12] Experienced timeout from        execution.py:554
+           WARNING  [Worker-18] Experienced timeout from        execution.py:554
                     test-case execution                                         
-           WARNING  [Worker-12] Experienced timeout from        execution.py:554
+           WARNING  [Worker-18] Experienced timeout from        execution.py:554
                     test-case execution                                         
-
-real	2m17.593s
-user	2m6.578s
-sys	0m10.770s
+           WARNING  [Worker-18] Experienced timeout from        execution.py:554
+                    test-case execution                                         
+           WARNING  [Worker-18] Experienced timeout from        execution.py:554
+                    test-case execution                                         
+           WARNING  [Worker-18] Experienced timeout from        execution.py:554
+                    test-case execution                                         

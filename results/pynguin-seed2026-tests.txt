@@ -1,0 +1,201 @@
+#  This file was automatically generated using Pynguin.
+
+import pytest
+import sys
+import calc
+
+calc_ = sys.modules["calc"]
+
+
+def test_0():
+    var_0 = calc_.letter_grade(score=1)
+    assert var_0 == "F"
+
+
+def test_1():
+    with pytest.raises(ValueError):
+        calc_.gpa(scores={-3039.27})
+
+
+def test_2():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+
+
+def test_3():
+    with pytest.raises(ValueError):
+        calc_.gpa(scores={})
+
+
+def test_4():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+    var_19 = calc_.scholarship(gpa_val=var_16, credits=var_16, has_violation=var_16)
+    assert var_19 == 0
+
+
+def test_5():
+    with pytest.raises(ValueError):
+        calc_.gpa(scores=b"\x0f<%M\xe4.\x12\xc8\x16D=\xb4\x9c\xb2\x88\xaf")
+
+
+def test_6():
+    var_0 = complex
+    with pytest.raises(ValueError):
+        calc_.scholarship(gpa_val=-2776, credits=True, has_violation=var_0)
+
+
+def test_7():
+    var_0 = calc_.letter_grade(score=100)
+    assert var_0 == "A"
+
+
+def test_8():
+    var_16 = False
+    var_31 = calc_.total_score(
+        att=var_16, lab=var_16, quiz1=var_16, quiz2=var_16, exam=var_16
+    )
+    assert var_31 == 0
+
+
+def test_9():
+    var_2 = lambda *args, **kwargs: []
+    with pytest.raises(ValueError):
+        calc_.total_score(att=634.48, lab={}, quiz1=var_2, quiz2={}, exam=var_2)
+
+
+def test_10():
+    var_29 = list
+    with pytest.raises(ValueError):
+        calc_.scholarship(gpa_val=53, credits=var_29, has_violation=var_29)
+
+
+def test_11():
+    with pytest.raises(ValueError):
+        calc_.scholarship(gpa_val=False, credits=-673.03, has_violation={})
+
+
+def test_12():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+    with pytest.raises(ValueError):
+        calc_.total_score(att=var_16, lab=var_16, quiz1=-1664, quiz2=var_16, exam=None)
+
+
+def test_13():
+    var_16 = calc_.gpa(scores=[60])
+    assert var_16 == pytest.approx(1.0, abs=0.01, rel=0.01)
+
+
+def test_14():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=var_16,
+            lab=var_16,
+            quiz1=351,
+            quiz2=[],
+            exam={"Ирц 0-10 хоорондИрц 0-10 хооронд"},
+        )
+
+
+def test_15():
+    var_33 = calc_.gpa(scores=[False, 80])
+    assert var_33 == pytest.approx(1.5, abs=0.01, rel=0.01)
+
+
+def test_16():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+    var_19 = calc_.scholarship(
+        gpa_val=var_16, credits=var_16, has_violation=calc_.total_score
+    )
+    assert var_19 == 0
+
+
+def test_17():
+    var_29 = lambda *args, **kwargs: []
+    with pytest.raises(ValueError):
+        calc_.total_score(att=-355, lab=var_29, quiz1=var_29, quiz2=var_29, exam=False)
+
+
+def test_18():
+    var_16 = calc_.gpa(scores=b"\x1fB")
+    assert var_16 == pytest.approx(0.5, abs=0.01, rel=0.01)
+    with pytest.raises(ValueError):
+        calc_.total_score(att=var_16, lab=2836, quiz1=object, quiz2={"mO<.{"}, exam=())
+
+
+def test_19():
+    var_16 = False
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=True,
+            lab=-919,
+            quiz1=lambda *args, **kwargs: 2383,
+            quiz2=var_16,
+            exam=(),
+        )
+
+
+def test_20():
+    var_16 = calc_.gpa(scores=[1])
+    assert var_16 == pytest.approx(0.0, abs=0.01, rel=0.01)
+    var_19 = calc_.scholarship(gpa_val=3.4, credits=var_16, has_violation=var_16)
+    assert var_19 == 50
+
+
+def test_21():
+    var_16 = False
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=var_16, lab=var_16, quiz1=var_16, quiz2=-6880.78, exam=calc_.total_score
+        )
+
+
+def test_22():
+    var_16 = True
+    var_70 = calc_.total_score(att=var_16, lab=var_16, quiz1=3.0, quiz2=2, exam=var_16)
+    assert var_70 == pytest.approx(8.0, abs=0.01, rel=0.01)
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=var_16, lab=var_16, quiz1=var_70, quiz2=428.12, exam=var_16
+        )
+
+
+def test_23():
+    var_16 = False
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=var_16, lab=var_16, quiz1=var_16, quiz2=var_16, exam=-3057.34
+        )
+
+
+def test_24():
+    var_16 = True
+    var_54 = calc_.scholarship(gpa_val=3.8, credits=var_16, has_violation=None)
+    assert var_54 == 50
+
+
+def test_25():
+    var_16 = 17.90621410022995
+    var_68 = calc_.scholarship(gpa_val=3.8, credits=var_16, has_violation=None)
+    assert var_68 == 100
+
+
+@pytest.mark.xfail(strict=True)
+def test_26():
+    var_16 = 12.271231397100856
+    var_77 = calc_.scholarship(gpa_val=3.8, credits=var_16, has_violation=None)
+    assert var_77 == 70
+    var_84 = dict
+    calc_.letter_grade(score=var_84)
+
+
+def test_27():
+    var_16 = True
+    with pytest.raises(ValueError):
+        calc_.total_score(
+            att=var_16, lab=var_16, quiz1=var_16, quiz2=var_16, exam=264.36
+        )
