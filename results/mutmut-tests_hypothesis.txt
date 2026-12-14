@@ -1,14 +1,11 @@
-# mutmut 3.10.0, calc.py, тест: tests_pynguin
-     45 killed
-     62 survived
+# mutmut 3.10.0, calc.py, тест: tests_hypothesis
+     57 killed
+     50 survived
 
 # Амьд үлдсэн мутантууд:
 -    if score < 0 or score > 100:
 +    if score < 0 or score >= 100:
   (calc.x_letter_grade__mutmut_4)
--    if score < 0 or score > 100:
-+    if score < 0 or score > 101:
-  (calc.x_letter_grade__mutmut_5)
 -        raise ValueError(f"Оноо 0-100 хооронд байх ёстой: {score}")
 +        raise ValueError(None)
   (calc.x_letter_grade__mutmut_6)
@@ -48,12 +45,6 @@
 -        raise ValueError("Дүнгүй голч бодох боломжгүй")
 +        raise ValueError("ДҮНГҮЙ ГОЛЧ БОДОХ БОЛОМЖГҮЙ")
   (calc.x_gpa__mutmut_5)
--    if gpa_val < 0 or gpa_val > 4 or credits < 0:
-+    if gpa_val < 0 or gpa_val >= 4 or credits < 0:
-  (calc.x_scholarship__mutmut_5)
--    if gpa_val < 0 or gpa_val > 4 or credits < 0:
-+    if gpa_val < 0 or gpa_val > 5 or credits < 0:
-  (calc.x_scholarship__mutmut_6)
 -        raise ValueError("Буруу оролт")
 +        raise ValueError(None)
   (calc.x_scholarship__mutmut_9)
@@ -66,6 +57,9 @@
 -        raise ValueError("Буруу оролт")
 +        raise ValueError("БУРУУ ОРОЛТ")
   (calc.x_scholarship__mutmut_12)
+-    if gpa_val >= 3.8 and credits >= 15:
++    if gpa_val >= 3.8 or credits >= 15:
+  (calc.x_scholarship__mutmut_14)
 -    if gpa_val >= 3.8 and credits >= 15:
 +    if gpa_val > 3.8 and credits >= 15:
   (calc.x_scholarship__mutmut_15)
@@ -82,6 +76,9 @@
 +        return 101
   (calc.x_scholarship__mutmut_19)
 -    if gpa_val >= 3.4 and credits >= 12:
++    if gpa_val >= 3.4 or credits >= 12:
+  (calc.x_scholarship__mutmut_20)
+-    if gpa_val >= 3.4 and credits >= 12:
 +    if gpa_val > 3.4 and credits >= 12:
   (calc.x_scholarship__mutmut_21)
 -    if gpa_val >= 3.4 and credits >= 12:
@@ -93,18 +90,12 @@
 -    if gpa_val >= 3.4 and credits >= 12:
 +    if gpa_val >= 3.4 and credits >= 13:
   (calc.x_scholarship__mutmut_24)
--        return 70
-+        return 71
-  (calc.x_scholarship__mutmut_25)
 -    if gpa_val >= 3.0:
 +    if gpa_val > 3.0:
   (calc.x_scholarship__mutmut_26)
--    if att < 0 or att > 10:
-+    if att < 0 or att >= 10:
-  (calc.x_total_score__mutmut_4)
--    if att < 0 or att > 10:
-+    if att < 0 or att > 11:
-  (calc.x_total_score__mutmut_5)
+-    if gpa_val >= 3.0:
++    if gpa_val >= 4.0:
+  (calc.x_scholarship__mutmut_27)
 -        raise ValueError("Ирц 0-10 хооронд")
 +        raise ValueError(None)
   (calc.x_total_score__mutmut_6)
@@ -135,18 +126,6 @@
 -        raise ValueError("Лаб 0-40 хооронд")
 +        raise ValueError("ЛАБ 0-40 ХООРОНД")
   (calc.x_total_score__mutmut_18)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 >= 10 or quiz2 < 0 or quiz2 > 10:
-  (calc.x_total_score__mutmut_24)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 > 11 or quiz2 < 0 or quiz2 > 10:
-  (calc.x_total_score__mutmut_25)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 >= 10:
-  (calc.x_total_score__mutmut_28)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 11:
-  (calc.x_total_score__mutmut_29)
 -        raise ValueError("Сорил 0-10 хооронд")
 +        raise ValueError(None)
   (calc.x_total_score__mutmut_30)
@@ -162,9 +141,6 @@
 -    if exam < 0 or exam > 30:
 +    if exam < 0 or exam >= 30:
   (calc.x_total_score__mutmut_37)
--    if exam < 0 or exam > 30:
-+    if exam < 0 or exam > 31:
-  (calc.x_total_score__mutmut_38)
 -        raise ValueError("Шалгалт 0-30 хооронд")
 +        raise ValueError(None)
   (calc.x_total_score__mutmut_39)
@@ -177,15 +153,3 @@
 -        raise ValueError("Шалгалт 0-30 хооронд")
 +        raise ValueError("ШАЛГАЛТ 0-30 ХООРОНД")
   (calc.x_total_score__mutmut_42)
--    return att + lab + quiz1 + quiz2 + exam
-+    return att + lab + quiz1 + quiz2 - exam
-  (calc.x_total_score__mutmut_43)
--    return att + lab + quiz1 + quiz2 + exam
-+    return att + lab + quiz1 - quiz2 + exam
-  (calc.x_total_score__mutmut_44)
--    return att + lab + quiz1 + quiz2 + exam
-+    return att + lab - quiz1 + quiz2 + exam
-  (calc.x_total_score__mutmut_45)
--    return att + lab + quiz1 + quiz2 + exam
-+    return att - lab + quiz1 + quiz2 + exam
-  (calc.x_total_score__mutmut_46)

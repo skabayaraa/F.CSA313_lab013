@@ -1,8 +1,14 @@
-# mutmut 3.10.0, calc.py, тест: tests_hypothesis
-     50 killed
-     57 survived
+# mutmut 3.10.0, calc.py, тест: tests_pynguin
+     45 killed
+     62 survived
 
 # Амьд үлдсэн мутантууд:
+-    if score < 0 or score > 100:
++    if score < 0 or score >= 100:
+  (calc.x_letter_grade__mutmut_4)
+-    if score < 0 or score > 100:
++    if score < 0 or score > 101:
+  (calc.x_letter_grade__mutmut_5)
 -        raise ValueError(f"Оноо 0-100 хооронд байх ёстой: {score}")
 +        raise ValueError(None)
   (calc.x_letter_grade__mutmut_6)
@@ -12,12 +18,6 @@
 -    if score >= 90:
 +    if score >= 91:
   (calc.x_letter_grade__mutmut_8)
--    if score >= 80:
-+    if score > 80:
-  (calc.x_letter_grade__mutmut_11)
--    if score >= 80:
-+    if score >= 81:
-  (calc.x_letter_grade__mutmut_12)
 -    if score >= 70:
 +    if score > 70:
   (calc.x_letter_grade__mutmut_15)
@@ -42,6 +42,15 @@
 -        raise ValueError("Дүнгүй голч бодох боломжгүй")
 +        raise ValueError("ДҮНГҮЙ ГОЛЧ БОДОХ БОЛОМЖГҮЙ")
   (calc.x_gpa__mutmut_5)
+-    return sum(_POINTS[letter_grade(s)] for s in scores) / len(scores)
++    return sum(_POINTS[letter_grade(s)] for s in scores) * len(scores)
+  (calc.x_gpa__mutmut_6)
+-    if gpa_val < 0 or gpa_val > 4 or credits < 0:
++    if gpa_val < 0 or gpa_val >= 4 or credits < 0:
+  (calc.x_scholarship__mutmut_5)
+-    if gpa_val < 0 or gpa_val > 4 or credits < 0:
++    if gpa_val < 0 or gpa_val > 5 or credits < 0:
+  (calc.x_scholarship__mutmut_6)
 -        raise ValueError("Буруу оролт")
 +        raise ValueError(None)
   (calc.x_scholarship__mutmut_9)
@@ -69,9 +78,9 @@
 -    if gpa_val >= 3.8 and credits >= 15:
 +    if gpa_val >= 3.8 and credits >= 16:
   (calc.x_scholarship__mutmut_18)
--    if gpa_val >= 3.4 and credits >= 12:
-+    if gpa_val >= 3.4 or credits >= 12:
-  (calc.x_scholarship__mutmut_20)
+-        return 100
++        return 101
+  (calc.x_scholarship__mutmut_19)
 -    if gpa_val >= 3.4 and credits >= 12:
 +    if gpa_val > 3.4 and credits >= 12:
   (calc.x_scholarship__mutmut_21)
@@ -84,15 +93,15 @@
 -    if gpa_val >= 3.4 and credits >= 12:
 +    if gpa_val >= 3.4 and credits >= 13:
   (calc.x_scholarship__mutmut_24)
+-        return 70
++        return 71
+  (calc.x_scholarship__mutmut_25)
 -    if gpa_val >= 3.0:
 +    if gpa_val > 3.0:
   (calc.x_scholarship__mutmut_26)
--    if gpa_val >= 3.0:
-+    if gpa_val >= 4.0:
-  (calc.x_scholarship__mutmut_27)
 -    if att < 0 or att > 10:
-+    if att < 0 and att > 10:
-  (calc.x_total_score__mutmut_1)
++    if att < 0 or att >= 10:
+  (calc.x_total_score__mutmut_4)
 -    if att < 0 or att > 10:
 +    if att < 0 or att > 11:
   (calc.x_total_score__mutmut_5)
@@ -108,9 +117,6 @@
 -        raise ValueError("Ирц 0-10 хооронд")
 +        raise ValueError("ИРЦ 0-10 ХООРОНД")
   (calc.x_total_score__mutmut_9)
--    if lab < 0 or lab > 50:
-+    if lab < 0 and lab > 50:
-  (calc.x_total_score__mutmut_10)
 -    if lab < 0 or lab > 50:
 +    if lab < 0 or lab >= 50:
   (calc.x_total_score__mutmut_13)
@@ -130,17 +136,14 @@
 +        raise ValueError("ЛАБ 0-40 ХООРОНД")
   (calc.x_total_score__mutmut_18)
 -    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 and quiz2 > 10:
-  (calc.x_total_score__mutmut_19)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 or quiz1 > 10 and quiz2 < 0 or quiz2 > 10:
-  (calc.x_total_score__mutmut_20)
--    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-+    if quiz1 < 0 and quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
-  (calc.x_total_score__mutmut_21)
++    if quiz1 < 0 or quiz1 >= 10 or quiz2 < 0 or quiz2 > 10:
+  (calc.x_total_score__mutmut_24)
 -    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
 +    if quiz1 < 0 or quiz1 > 11 or quiz2 < 0 or quiz2 > 10:
   (calc.x_total_score__mutmut_25)
+-    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
++    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 >= 10:
+  (calc.x_total_score__mutmut_28)
 -    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 10:
 +    if quiz1 < 0 or quiz1 > 10 or quiz2 < 0 or quiz2 > 11:
   (calc.x_total_score__mutmut_29)
@@ -157,8 +160,8 @@
 +        raise ValueError("СОРИЛ 0-10 ХООРОНД")
   (calc.x_total_score__mutmut_33)
 -    if exam < 0 or exam > 30:
-+    if exam < 0 and exam > 30:
-  (calc.x_total_score__mutmut_34)
++    if exam < 0 or exam >= 30:
+  (calc.x_total_score__mutmut_37)
 -    if exam < 0 or exam > 30:
 +    if exam < 0 or exam > 31:
   (calc.x_total_score__mutmut_38)
@@ -174,3 +177,15 @@
 -        raise ValueError("Шалгалт 0-30 хооронд")
 +        raise ValueError("ШАЛГАЛТ 0-30 ХООРОНД")
   (calc.x_total_score__mutmut_42)
+-    return att + lab + quiz1 + quiz2 + exam
++    return att + lab + quiz1 + quiz2 - exam
+  (calc.x_total_score__mutmut_43)
+-    return att + lab + quiz1 + quiz2 + exam
++    return att + lab + quiz1 - quiz2 + exam
+  (calc.x_total_score__mutmut_44)
+-    return att + lab + quiz1 + quiz2 + exam
++    return att + lab - quiz1 + quiz2 + exam
+  (calc.x_total_score__mutmut_45)
+-    return att + lab + quiz1 + quiz2 + exam
++    return att - lab + quiz1 + quiz2 + exam
+  (calc.x_total_score__mutmut_46)
