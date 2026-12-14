@@ -9,9 +9,16 @@ total_score-ийн алдааны гэрээг ТАЛБАР БҮРД тусад 
 import math
 
 import pytest
-from hypothesis import assume, given, settings, strategies as st, target
+from hypothesis import assume, example, given, settings, strategies as st, target
 
 import calc
+
+# B2: Нуугдсан алдааг олсон шинж чанаруудад Hypothesis-ийн хумисан сөрөг жишээг @example-ээр тогтоож,
+# strict xfail тавив. Яагаад: олдсон жишээ зөвхөн .hypothesis/ (gitignore) санд хадгалагдах тул шинэ
+# clone дээр санамсаргүй үүсгэлт түүнийг дахин олохгүй байж болно; @example нь ажиллуулалт бүрт
+# эхэлж шалгагдана. strict=True: calc.py засагдвал XPASS болж тест улаан болно. calc.py-г засаагүй.
+BUG_REASON = "НУУЦ АЛДАА: total_score нь lab 40 < x <= 50-ийг хүлээн авдаг (спец: лаб 0-40), нийлбэр 100-аас давна"
+BUG = pytest.mark.xfail(strict=True, reason=BUG_REASON)
 
 # Спецификацийн мужууд (oracle, calc.py-гийн толгойн тайлбар)
 RANGES = {"att": (0, 10), "lab": (0, 40), "quiz1": (0, 10), "quiz2": (0, 10), "exam": (0, 30)}
@@ -134,9 +141,21 @@ def test_total_score_att_out_of_range_raises(att, lab, quiz1, quiz2, exam):
         calc.total_score(att, lab, quiz1, quiz2, exam)
 
 
-@given(att=in_range("att"), lab=out_of_range("lab"), quiz1=in_range("quiz1"),
+# lab: B1-д доод/дээд тал нэг тестэд байсан. Нэг тест бүхэлдээ xfail болбол доод талын (lab < 0)
+# гэрээ ч шалгагдахгүй болж хамралтаас raise мөр алга болсон тул B2-т хоёр талыг салгав:
+# доод тал ногоон, дээд тал нь сөрөг жишээгээр тогтоосон strict xfail.
+@given(att=in_range("att"), lab=out_of_range("lab").filter(lambda x: x < 0), quiz1=in_range("quiz1"),
        quiz2=in_range("quiz2"), exam=in_range("exam"))
-def test_total_score_lab_out_of_range_raises(att, lab, quiz1, quiz2, exam):
+def test_total_score_lab_below_range_raises(att, lab, quiz1, quiz2, exam):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@BUG
+@example(att=0, lab=41, quiz1=0, quiz2=0, exam=0)  # hypothesis-bug.txt-ийн хумисан сөрөг жишээ
+@given(att=in_range("att"), lab=out_of_range("lab").filter(lambda x: x > 40), quiz1=in_range("quiz1"),
+       quiz2=in_range("quiz2"), exam=in_range("exam"))
+def test_total_score_lab_above_range_raises(att, lab, quiz1, quiz2, exam):
     with pytest.raises(ValueError):
         calc.total_score(att, lab, quiz1, quiz2, exam)
 
@@ -164,6 +183,8 @@ def test_total_score_exam_out_of_range_raises(att, lab, quiz1, quiz2, exam):
 
 # 10. [алдааны гэрээ, 5 талбар ЗЭРЭГ өргөн -5..60] бүгд мужид бол утга, аль нэг нь гадуур бол ValueError.
 #     (Багшийн хэмжилттэй харьцуулах зорилготой: «бусад нь хүчинтэй» тохиолдол ховор.)
+@BUG
+@example(att=0, lab=41, quiz1=0, quiz2=0, exam=0)  # hypothesis-bug.txt-ийн хумисан сөрөг жишээ
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
 def test_total_score_contract_all_wide(att, lab, quiz1, quiz2, exam):
@@ -178,6 +199,8 @@ def test_total_score_contract_all_wide(att, lab, quiz1, quiz2, exam):
 # 11. [муж/инвариант] total_score-ийн буцаах утга ҮРГЭЛЖ 0..100 (спецификаци).
 #     Өргөн мужаас үүсгэж, ValueError өгөөгүй бүх тохиолдлыг шалгана; target() хайлтыг
 #     их нийлбэр рүү жолооддог.
+@BUG
+@example(att=1, lab=50.0, quiz1=10.0, quiz2=10.0, exam=30)  # hypothesis-bug.txt: 101.0 > 100
 @settings(max_examples=500)
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
 def test_total_score_always_0_to_100(att, lab, quiz1, quiz2, exam):

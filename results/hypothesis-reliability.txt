@@ -1,3 +1,5 @@
-# v2 (target() + заагийн ойр муж): шинэ .hypothesis сантайгаар 20 удаа, алдааг олсон тоо
-always_0_to_100: 20/20
-single_field: 20/20
+# Ажиллуулалт бүрийн өмнө .hypothesis/ устгав (шинэ сан). 'олсон' = тест FAILED болж нуугдсан алдааг илрүүлсэн. B1 хувилбар (@example/xfail-гүй).
+test_total_score_lab_out_of_range_raises: алдааг олсон 30/30
+test_total_score_contract_all_wide: алдааг олсон 13/30
+test_total_score_always_0_to_100: алдааг олсон 15/15
+test_total_score_always_0_to_100: алдааг олсон 15/15
