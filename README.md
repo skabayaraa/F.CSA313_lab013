@@ -2,21 +2,42 @@
 
 F.CSA313 — Программ хангамжийн чанарын баталгаа ба тест (2026)
 
-Бай модуль: `calc.py` (`letter_grade`, `gpa`, `scholarship`, `total_score`). Модулийн толгойн docstring = спецификаци (oracle). `calc.py`-г өөрчлөөгүй: гурван арга нуугдсан алдааг олох эсэхийг л харна.
-
-## Орчин
-
-`results/env.txt`:
+**Оюутан:** Э.Энхсаруул · **Оюутны код:** B232270145
 
 ```text
-Ubuntu 22.04.5 LTS, Python 3.10.12
-pytest 8.4.2, pytest-cov 7.1.0, hypothesis 6.168.5, pynguin 0.48.0, mutmut 3.10.0
-python3 -c "import calc; print(calc.letter_grade(95))"  ->  A
+$ python3 --version
+Python 3.12.16
+$ pip freeze | grep -iE "pynguin|hypothesis|pytest|mutmut"
+hypothesis==6.170.36
+mutmut==3.10.0
+pynguin==0.48.0
+pytest==8.4.2
+pytest-cov==7.1.0
 ```
+
+(Бүтэн гаралт: `results/env.txt`; Ubuntu 22.04.5 LTS дээр `uv`-ээр суулгасан Python 3.12 venv.)
+
+Бай модуль: `calc.py` (`letter_grade`, `gpa`, `scholarship`, `total_score`). Модулийн толгойн docstring = спецификаци (oracle). `calc.py`-г өөрчлөөгүй (`git diff Starter HEAD -- calc.py` хоосон).
+
+## Шинэчилсэн заавраас юу өөрчлөгдсөн бэ
+
+Энэ репо Лаб 13-ын өмнөх хувилбарын ажил дээр үргэлжилсэн. Шинэ `starter.zip` ба зааврын ялгааг анзаарч дараах байдлаар тохируулсан:
+
+| Өмнө | Одоо (шинэ заавар) | Энэ репод хийсэн |
+|---|---|---|
+| `pytest.ini` (`pythonpath = .`) | `pyproject.toml`: `pythonpath` + `--import-mode=importlib` + `[tool.mutmut]` | `pytest.ini`-г хасаж `pyproject.toml`-ыг нэмсэн (commit `Starter`, tag `Starter`) |
+| `pytest-cov`-ийн нэг «Cover» тоо | `covpct.py`: Line % ба Branch %-ийг тусад нь | Бүх хамралтыг `--cov-report=json:results/cov-*.json` → `covpct.py` |
+| хувилбаргүй `requirements.txt`, Python 3.10 | хувилбар тогтоосон, Python 3.11+ (Hypothesis 6.170) | Python 3.12.16 venv, `requirements.txt`-ийг яг хувилбараар нь суулгасан |
+| Pynguin 120 с | 60 с, гаралтыг `tee`-ээр `results/` | Дахин ажиллуулсан |
+| Hypothesis xfail `strict=False` | `@example(сөрөг жишээ)` + `xfail(strict=True)` | B2 commit |
+| AI prompt README-д | `prompts/ai1.md`, `prompts/ai2.md` (AI, загвар, огноо) | C commit |
+| AI давталт: mutmut | `cov-ai*-before.json` / `cov-ai*-after.json` | C commit |
+| 5+ commit | Starter → A → B1 → B2 → C → дүгнэлт, ажлын явцаар | commit бүр тухайн алхмын `results/` файлтай |
 
 ```bash
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
+python3 -c "import calc; print(calc.letter_grade(95))"   # A
 ```
 
 ---
@@ -25,58 +46,74 @@ pip install -r requirements.txt
 
 ```bash
 export PYNGUIN_DANGER_AWARE=1
-pynguin --project-path . --module-name calc --output-path tests_pynguin --maximum-search-time 120
-pytest tests_pynguin -q
-pytest tests_pynguin --cov=calc --cov-report=term --cov-branch
+pynguin --project-path . --module-name calc \
+  --output-path tests_pynguin --maximum-search-time 60 2>&1 | tee results/pynguin-run.txt
+pytest tests_pynguin --cov=calc --cov-branch --cov-report=term-missing \
+  --cov-report=json:results/cov-pynguin.json 2>&1 | tee results/pytest-pynguin.txt
+python covpct.py results/cov-pynguin.json
 ```
 
-pytest нь тестийн хавтсыг `sys.path`-д нэмдэг ч repo-гийн үндсийг нэмдэггүй тул `tests_pynguin/test_calc.py` дахь `import calc` нь `ModuleNotFoundError` өгнө. Үүнийг `pytest.ini`-д `pythonpath = .` нэмж зассан.
+Үр дүн (`results/pytest-pynguin.txt`, `results/covpct-pynguin.txt`): **25 тест, 25 passed.**
 
-Үр дүн (`results/pynguin-coverage.txt`): **22 тест, 22 passed.**
+```text
+results/cov-pynguin.json: Line 37/39 = 94.9%  Branch 28/30 = 93.3%
+```
 
 | Хэмжүүр | Утга |
 |---|---|
 | Line | **94.9%** (37/39 мөр) |
 | Branch | **93.3%** (28/30 салаа) |
-| Хамрагдаагүй | 51, 53: `scholarship`-ийн `return 100`, `return 70` |
+| Хамрагдаагүй (Missing) | 51, 53: `scholarship`-ийн `return 100`, `return 70` |
 
-120 секундэд Pynguin `gpa >= 3.8 and credits >= 15`, `gpa >= 3.4 and credits >= 12` гэсэн хоёр тоон нөхцөлийг зэрэг хангах оролт олж чадаагүй. Түүний үүсгэсэн `credits` нь ихэвчлэн `False`, `0.0`, эсвэл `scholarship`/`gpa`-ийн буцаасан утга байсан. Pynguin санамсаргүй хайлт хийдэг тул дахин ажиллуулахад тест болон хамралт өөр гарч болно.
+60 секундэд Pynguin `gpa >= 3.8 and credits >= 15`, `gpa >= 3.4 and credits >= 12` нөхцөлийг зэрэг хангах оролт олоогүй. Түүний `credits` утга нь ихэвчлэн `gpa([21, 3.0])`-ийн буцаасан `0.0`, `True`, `False` байсан. Pynguin санамсаргүй хайлт хийдэг тул дахин ажиллуулахад тест ба хамралт өөр гарна. Жишээ нь `--seed 2026`-тай нэмэлт ажиллуулалт 28 тест үүсгэсэн (`results/pynguin-run-seed2026.txt`, тестүүд нь `results/pynguin-seed2026-tests.txt`; `.txt` өргөтгөлтэй тул pytest цуглуулахгүй).
 
 ### Үүссэн тестийн ажиглалт
 
 `test_0`:
 ```python
-var_8 = calc_.gpa(scores=b")V")
-assert var_8 == pytest.approx(1.5, abs=0.01, rel=0.01)
+var_42 = calc_.gpa(scores=[21, 3.0])
+assert var_42 == pytest.approx(0.0, abs=0.01, rel=0.01)
 ```
-`bytes`-ийг давтахад бүхэл тоонууд гарна: `)` = 41 → F (0), `V` = 86 → B (3), голч 1.5. Тест нь «bytes дамжуулахад 1.5 буцаана» гэдгийг бичиж авсан. Спецификаци оноонуудын жагсаалт гэж заадаг тул хүн ийм тест бичихгүй. Энэ нь утга нь яагаад 1.5 болохыг тайлбарлахгүй, зөвхөн одоогийн гаралтыг бэхэлдэг.
+21 ба 3.0 хоёулаа F (0 оноо) тул голч 0.0. Assertion нь «одоо 0.0 буцааж байна» гэдгийг л бэхэлсэн regression тест. Хүн бол F-ийн доод/дээд зааг (59.99, 60) эсвэл холимог дүн сонгох байсан.
 
-`test_1` / `test_17`:
+`test_6`:
 ```python
-var_8 = calc_.gpa(scores={True, 2})          # {1, 2} -> F, F -> 0.0
-var_41 = calc_.scholarship(gpa_val=var_8, credits=var_8, has_violation=var_8)
-assert var_41 == 0
-var_53 = calc_.total_score(att=var_41, lab=False, quiz1=var_41, quiz2=var_41, exam=var_8)
-assert var_53 == pytest.approx(0.0, abs=0.01, rel=0.01)
+var_42 = calc_.gpa(scores=[False])          # False == 0 -> F -> 0.0
+var_61 = calc_.total_score(att=var_42, lab=var_42, quiz1=var_42, quiz2=var_42, exam=var_42)
+assert var_61 == pytest.approx(0.0, abs=0.01, rel=0.01)
 ```
-Нэг функцийн гаралтыг дараагийнхын оролт болгон гинжилдэг. `total_score`-ийг зөвхөн 0-ээр дуудсан тул `lab`-ийн дээд зааг огт туршигдаагүй.
+Нэг функцийн гаралтыг дараагийнхын оролт болгон гинжилдэг. `total_score`-ийн хүчинтэй дуудлага энэ ганц, бүх утга 0. `lab`-ийн дээд зааг (40, 41, 50) огт туршигдаагүй.
 
-`test_14`:
+`test_8`:
 ```python
-calc_.total_score(att=100, lab=var_41, quiz1=var_41,
-                  quiz2=complex(1040.7318442, 2181.690757), exam=var_8)
+with pytest.raises(ValueError):
+    calc_.total_score(att=1856, lab=set(), quiz1={"Оноо 0-100 ...": True, ...}, quiz2=True, exam=set())
 ```
-`att=100` эхний шалгалтад унаж `ValueError` гаргадаг тул `complex` зэрэг бусад оролт хэзээ ч ашиглагдахгүй. Мөрийг хамарсан ч бизнесийн утга агуулаагүй.
+`att=1856` эхний шалгалтад унаж `ValueError` гарах тул `set()`, `dict` зэрэг бусад оролт хэзээ ч ашиглагдахгүй. Мөрийг хамарсан ч бизнесийн утгагүй. `dict`-ийн түлхүүрүүд нь `calc.py`-гийн мессежүүд: Pynguin модулийн тогтмол мөрүүдийг (constant seeding) оролт болгон дахин ашигладаг.
 
 **Хүний бичсэн тестээс ялгаа:**
-- Assertion нь **regression маягийн**: тухайн мөчид код юу буцаасныг (`== 0`, `== 50`, `approx(1.5)`) бичиж авдаг. Спецификацид юу байх ёстойг мэдэхгүй.
-- Нэр нь `test_0..test_21`, хувьсагч нь `var_8`, `var_41`. Юуг шалгаж байгаагаа хэлдэггүй.
-- Төрлийн сэтгэлгээгүй: `scores=b")V"`, `{True, 2}`, `credits=calc_.letter_grade`, `has_violation=abs`. Python-д `True == 1` учир ажилладаг ч утгагүй.
-- Хамралтыг ихэсгэх зорилготой тул салаа бүрт хүрэх «хямд» оролт сонгодог. Заагийн утга (`39.99`, `40`, `41`)-д тусгайлан анхаардаггүй.
+- Assertion нь **regression маягийн**: тухайн мөчид код юу буцаасныг (`== 0`, `== 50`, `approx(0.0)`) бичдэг. Спецификацид юу байх ёстойг мэдэхгүй.
+- Нэр нь `test_0..test_24`, хувьсагч нь `var_42`, `var_46`: юуг шалгаж байгаагаа хэлдэггүй.
+- Төрлийн сэтгэлгээгүй: `scores=b"..."`, `has_violation=calc_.scholarship`, `quiz1=lambda ...`. Python-д ажилладаг ч утгагүй.
+- Хамралтыг ихэсгэх зорилготой тул салаа бүрт хүрэх «хямд» оролт сонгодог, заагийн утгад (`39.99`, `40`, `41`) тусгайлан анхаардаггүй.
+
+### Pynguin-ий `@pytest.mark.xfail(strict=True)`
+
+Үндсэн ажиллуулалтад (`tests_pynguin/`) xfail тест үүсээгүй. `--seed 2026` ажиллуулалтад нэг гарсан (`results/pynguin-seed2026-tests.txt`, `test_26`):
+```python
+@pytest.mark.xfail(strict=True)
+def test_26():
+    var_16 = 12.271231397100856
+    var_77 = calc_.scholarship(gpa_val=3.8, credits=var_16, has_violation=None)
+    assert var_77 == 70
+    var_84 = dict
+    calc_.letter_grade(score=var_84)
+```
+`letter_grade(score=dict)` нь `score < 0` харьцуулалт дээр `TypeError` гаргадаг. Энэ exception-ийг `calc.py` өөрөө `raise` хийдэггүй (зөвхөн `ValueError`-ийг `raise` хийдэг) тул Pynguin түүнийг «хүлээгдсэн» гэж `pytest.raises`-ээр бичихгүй, харин тест одоогийн байдлаар унадаг гэдгийг `xfail(strict=True)`-ээр тэмдэглэсэн. Энэ нь алдаа олсон гэсэн үг биш: спецификаци оноог тоо гэж заадаг тул `dict` дамжуулбал `TypeError` гарах нь хэвийн. `strict=True` нь хэрэв ирээдүйд энэ дуудлага унахаа больвол (XPASS) тестийг улаан болгож зан төлөв өөрчлөгдсөнийг мэдэгдэнэ. Мөн `assert var_77 == 70` нь `gpa 3.8, credits 12.27` → 70 гэсэн зөв утгыг тэмдэглэсэн.
 
 ### Pynguin нуугдсан алдааг олсон уу?
 
-**Үгүй.** 22 тест бүгд ногоон, аль нь ч спецификацитай зөрчилдсөн зан төлөвийг «алдаа» гэж тэмдэглээгүй. Pynguin-д oracle байхгүй, assertion бүр нь одоогийн кодын гаралтыг бичиж авдаг тул код буруу утга буцаасан ч `assert var == <буруу утга>` гэж «зөв» болгон хадгална. Хамралт өндөр байгаа нь салаа бүр ажилласан гэсэн үг л, тухайн салааны доторх утгын муж спецификацитай таарч байгааг батлахгүй. Тиймээс нуугдсан алдаа Pynguin-ий ногоон тестийн цаана үлдэх боломжтой (Хэсэг B-д шалгана).
+**Үгүй.** 25 тест бүгд ногоон, аль нь ч спецификацитай зөрчилдсөн зан төлөвийг «алдаа» гэж тэмдэглээгүй. Pynguin-д oracle байхгүй, assertion бүр одоогийн кодын гаралтыг бичдэг тул код буруу утга буцаасан ч түүнийг «зөв» гэж хадгалах байсан. Энэ ажиллуулалтад `total_score`-ийг хүчинтэй оролтоор зөвхөн бүх утга 0 үед дуудсан (`test_6`), seed 2026-д хамгийн ихдээ 8.0 нийлбэртэй (`assert var_70 == pytest.approx(8.0)`) тул 40 < lab ≤ 50 муж огт туршигдаагүй, алдаатай утгыг «зөв» гэж assert хийсэн тест ч гараагүй. Хамралт 94.9% / 93.3% өндөр байгаа нь салаа бүр ажилласан гэсэн үг л, тухайн салааны нөхцөлийн тоо (`lab > 50` ↔ спец 40) спецификацитай таарч байгааг батлахгүй.
 
 ---
 
